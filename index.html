@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flappy Bird Style Game</title>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; }
+        canvas { display: block; margin: auto; background: linear-gradient(to bottom, #001133, #333); }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Set canvas size
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Game variables
+        let birdY = canvas.height / 2, birdX = 100, gravity = 0.5, lift = -10, velocity = 0;
+        let stars = [], score = 0;
+
+        // Star creation
+        for (let i = 0; i < 100; i++) {
+            stars.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height });
+        }
+
+        // Game loop
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#000"; // Background color
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw stars
+            stars.forEach(star => {
+                ctx.fillStyle = 'rgba(255, 255, 0, 0.8)'; // Star color
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, 2, 0, Math.PI * 2);
+                ctx.fill();
+                star.y += 1; // Falling effect
+                if (star.y > canvas.height) {
+                    star.y = 0;
+                    star.x = Math.random() * canvas.width;
+                    score++;
+                }
+            });
+
+            // Control the bird
+            ctx.fillStyle = 'yellow';
+            ctx.fillRect(birdX, birdY, 30, 30);
+            birdY += velocity;
+            velocity += gravity;
+
+            if (birdY + 30 >= canvas.height) { // Ground collision
+                birdY = canvas.height - 30;
+            }
+        }
+
+        function keyPressed() {
+            velocity += lift;
+        }
+
+        window.addEventListener('keydown', keyPressed);
+        setInterval(draw, 1000 / 60);
+    </script>
+</body>
+</html>
